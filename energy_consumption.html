@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Household Energy Consumption</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f4f6f8;
+    }
+
+    .container {
+        width: 750px;
+        margin: 40px auto;
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 10px;
+        box-shadow: 0 0 12px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+        text-align: center;
+        color: #2c3e50;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+
+    table, th, td {
+        border: 1px solid #ccc;
+    }
+
+    th, td {
+        padding: 8px;
+        text-align: center;
+    }
+
+    th {
+        background-color: #27ae60;
+        color: white;
+    }
+
+    input {
+        padding: 6px;
+        width: 70px;
+        margin-top: 10px;
+    }
+
+    button {
+        margin-top: 15px;
+        padding: 10px;
+        width: 100%;
+        background-color: #27ae60;
+        color: white;
+        font-size: 16px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background-color: #219150;
+    }
+
+    #result {
+        margin-top: 20px;
+        font-weight: bold;
+        text-align: center;
+        color: #2c3e50;
+        white-space: pre-line; /* Allows newlines in text */
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Household Energy Consumption Calculator</h2>
+
+    <table>
+        <tr>
+            <th>Appliance</th>
+            <th>Power (W)</th>
+            <th>Hours/Day</th>
+            <th>Monthly Units (kWh)</th>
+        </tr>
+
+        <tr>
+            <td>Fan</td>
+            <td>75</td>
+            <td><input type="number" id="h1" value="8" min="0"></td>
+            <td id="u1">-</td>
+        </tr>
+        <tr>
+            <td>Light</td>
+            <td>20</td>
+            <td><input type="number" id="h2" value="6" min="0"></td>
+            <td id="u2">-</td>
+        </tr>
+        <tr>
+            <td>TV</td>
+            <td>120</td>
+            <td><input type="number" id="h3" value="4" min="0"></td>
+            <td id="u3">-</td>
+        </tr>
+        <tr>
+            <td>Refrigerator</td>
+            <td>150</td>
+            <td><input type="number" id="h4" value="24" min="0"></td>
+            <td id="u4">-</td>
+        </tr>
+        <tr>
+            <td>Washing Machine</td>
+            <td>500</td>
+            <td><input type="number" id="h5" value="1" min="0"></td>
+            <td id="u5">-</td>
+        </tr>
+    </table>
+
+    <label><b>Base Cost per Unit (₹):</b></label><br>
+    <input type="number" id="cost" placeholder="e.g. 6">
+
+    <button onclick="calculateEnergy()">Calculate Monthly Bill</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+function calculateEnergy() {
+
+    // Fixed power values (W)
+    let power = [75, 20, 120, 150, 500];
+
+    let totalUnits = 0;
+
+    power.forEach((p, index) => {
+        let hours = Number(document.getElementById("h" + (index + 1)).value);
+        if (hours < 0 || isNaN(hours)) hours = 0; // Handle invalid input
+
+        let units = (p * hours * 30) / 1000;
+        document.getElementById("u" + (index + 1)).innerText = units.toFixed(2);
+        totalUnits += units;
+    });
+
+    let baseCost = Number(document.getElementById("cost").value);
+    if (baseCost <= 0 || isNaN(baseCost)) {
+        document.getElementById("result").innerText =
+            "Please enter a valid base cost per unit.";
+        return;
+    }
+
+    let remainingUnits = totalUnits;
+    let slabCost = baseCost;
+    let totalBill = 0;
+
+    while (remainingUnits > 0) {
+        let unitsInSlab = Math.min(50, remainingUnits);
+        totalBill += unitsInSlab * slabCost;
+        remainingUnits -= unitsInSlab;
+        slabCost *= 1.05; // increase cost by 5% per slab
+    }
+
+    document.getElementById("result").innerText =
+        "Total Monthly Consumption: " + totalUnits.toFixed(2) + " kWh\n" +
+        "Estimated Monthly Bill: ₹" + totalBill.toFixed(2);
+}
+</script>
+
+</body>
+</html>
