@@ -3,31 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <title>Household Energy Consumption</title>
-
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
     body {
         font-family: Arial, sans-serif;
-        background-color: #f4f6f8;
+        background: #f4f6f8;
+        margin: 0;
+        padding: 20px;
     }
 
     .container {
-        width: 750px;
-        margin: 40px auto;
+        max-width: 900px;
+        margin: auto;
         background: #ffffff;
-        padding: 25px;
-        border-radius: 10px;
-        box-shadow: 0 0 12px rgba(0,0,0,0.2);
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
     }
 
     h2 {
         text-align: center;
         color: #2c3e50;
+        margin-bottom: 25px;
     }
 
     table {
         width: 100%;
         border-collapse: collapse;
-        margin-top: 15px;
+        margin-bottom: 20px;
     }
 
     table, th, td {
@@ -35,7 +38,7 @@
     }
 
     th, td {
-        padding: 8px;
+        padding: 10px;
         text-align: center;
     }
 
@@ -44,22 +47,22 @@
         color: white;
     }
 
-    input {
-        padding: 6px;
-        width: 70px;
-        margin-top: 10px;
+    input[type="number"], input[type="text"] {
+        width: 80px;
+        padding: 5px;
+        text-align: center;
     }
 
     button {
-        margin-top: 15px;
         padding: 10px;
-        width: 100%;
         background-color: #27ae60;
         color: white;
         font-size: 16px;
         border: none;
-        border-radius: 5px;
+        border-radius: 8px;
         cursor: pointer;
+        margin-top: 10px;
+        transition: background 0.2s;
     }
 
     button:hover {
@@ -71,88 +74,118 @@
         font-weight: bold;
         text-align: center;
         color: #2c3e50;
-        white-space: pre-line; /* Allows newlines in text */
+        white-space: pre-line;
+    }
+
+    canvas {
+        display: block;
+        margin: 20px auto;
+        max-width: 220px;
+        max-height: 220px;
+    }
+
+    #suggestions {
+        margin-top: 20px;
+        color: #e67e22;
+        font-weight: bold;
+        text-align: center;
     }
 </style>
 </head>
-
 <body>
 
 <div class="container">
     <h2>Household Energy Consumption Calculator</h2>
 
-    <table>
-        <tr>
-            <th>Appliance</th>
-            <th>Power (W)</th>
-            <th>Hours/Day</th>
-            <th>Monthly Units (kWh)</th>
-        </tr>
-
-        <tr>
-            <td>Fan</td>
-            <td>75</td>
-            <td><input type="number" id="h1" value="8" min="0"></td>
-            <td id="u1">-</td>
-        </tr>
-        <tr>
-            <td>Light</td>
-            <td>20</td>
-            <td><input type="number" id="h2" value="6" min="0"></td>
-            <td id="u2">-</td>
-        </tr>
-        <tr>
-            <td>TV</td>
-            <td>120</td>
-            <td><input type="number" id="h3" value="4" min="0"></td>
-            <td id="u3">-</td>
-        </tr>
-        <tr>
-            <td>Refrigerator</td>
-            <td>150</td>
-            <td><input type="number" id="h4" value="24" min="0"></td>
-            <td id="u4">-</td>
-        </tr>
-        <tr>
-            <td>Washing Machine</td>
-            <td>500</td>
-            <td><input type="number" id="h5" value="1" min="0"></td>
-            <td id="u5">-</td>
-        </tr>
+    <table id="applianceTable">
+        <thead>
+            <tr>
+                <th>Appliance</th>
+                <th>Power (W)</th>
+                <th>Hours/Day</th>
+                <th>Monthly Units (kWh)</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Fan</td>
+                <td><input type="number" value="75" class="power"></td>
+                <td><input type="number" value="8" min="0" class="hours"></td>
+                <td class="units">-</td>
+            </tr>
+            <tr>
+                <td>Light</td>
+                <td><input type="number" value="20" class="power"></td>
+                <td><input type="number" value="6" min="0" class="hours"></td>
+                <td class="units">-</td>
+            </tr>
+            <tr>
+                <td>TV</td>
+                <td><input type="number" value="120" class="power"></td>
+                <td><input type="number" value="4" min="0" class="hours"></td>
+                <td class="units">-</td>
+            </tr>
+            <tr>
+                <td>Refrigerator</td>
+                <td><input type="number" value="150" class="power"></td>
+                <td><input type="number" value="24" min="0" class="hours"></td>
+                <td class="units">-</td>
+            </tr>
+            <tr>
+                <td>Washing Machine</td>
+                <td><input type="number" value="500" class="power"></td>
+                <td><input type="number" value="1" min="0" class="hours"></td>
+                <td class="units">-</td>
+            </tr>
+        </tbody>
     </table>
 
-    <label><b>Base Cost per Unit (₹):</b></label><br>
-    <input type="number" id="cost" placeholder="e.g. 6">
+    <button id="addApplianceBtn">Add Appliance</button>
+
+    <div style="text-align:center; margin-top:20px;">
+        <label><b>Base Cost per Unit (₹):</b></label>
+        <input type="number" id="cost" value="6" min="0">
+    </div>
 
     <button onclick="calculateEnergy()">Calculate Monthly Bill</button>
 
     <div id="result"></div>
+
+    <canvas id="energyChart" width="220" height="220"></canvas>
+
+    <div id="suggestions"></div>
 </div>
 
 <script>
 function calculateEnergy() {
-
-    // Fixed power values (W)
-    let power = [75, 20, 120, 150, 500];
-
+    let table = document.getElementById("applianceTable").getElementsByTagName("tbody")[0];
+    let rows = table.getElementsByTagName("tr");
     let totalUnits = 0;
+    let unitsArray = [];
+    let applianceNames = [];
 
-    power.forEach((p, index) => {
-        let hours = Number(document.getElementById("h" + (index + 1)).value);
-        if (hours < 0 || isNaN(hours)) hours = 0; // Handle invalid input
+    for (let row of rows) {
+        let name = row.cells[0].innerText;
+        let power = Number(row.querySelector(".power").value);
+        let hours = Number(row.querySelector(".hours").value);
+        if (power < 0 || isNaN(power)) power = 0;
+        if (hours < 0 || isNaN(hours)) hours = 0;
 
-        let units = (p * hours * 30) / 1000;
-        document.getElementById("u" + (index + 1)).innerText = units.toFixed(2);
+        let units = (power * hours * 30) / 1000;
+        row.querySelector(".units").innerText = units.toFixed(2);
         totalUnits += units;
-    });
+
+        unitsArray.push(units);
+        applianceNames.push(name);
+    }
 
     let baseCost = Number(document.getElementById("cost").value);
     if (baseCost <= 0 || isNaN(baseCost)) {
-        document.getElementById("result").innerText =
-            "Please enter a valid base cost per unit.";
+        document.getElementById("result").innerText = "Please enter a valid base cost per unit.";
         return;
     }
 
+    // Slab calculation
     let remainingUnits = totalUnits;
     let slabCost = baseCost;
     let totalBill = 0;
@@ -161,13 +194,80 @@ function calculateEnergy() {
         let unitsInSlab = Math.min(50, remainingUnits);
         totalBill += unitsInSlab * slabCost;
         remainingUnits -= unitsInSlab;
-        slabCost *= 1.05; // increase cost by 5% per slab
+        slabCost *= 1.05;
     }
 
     document.getElementById("result").innerText =
         "Total Monthly Consumption: " + totalUnits.toFixed(2) + " kWh\n" +
         "Estimated Monthly Bill: ₹" + totalBill.toFixed(2);
+
+    createChart(unitsArray, applianceNames);
+
+    // Energy-saving suggestions
+    let suggestions = [];
+    rows.forEach((row, index) => {
+        let power = Number(row.querySelector(".power").value);
+        let hours = Number(row.querySelector(".hours").value);
+        if ((power * hours) > 300) {
+            suggestions.push(`${applianceNames[index]} consumes high energy, consider reducing usage.`);
+        }
+    });
+    document.getElementById("suggestions").innerHTML = suggestions.join("<br>") || "Your energy usage is efficient!";
 }
+
+// Chart.js
+let energyChart;
+function createChart(data, labels) {
+    const ctx = document.getElementById('energyChart').getContext('2d');
+    if (energyChart) energyChart.destroy();
+
+    energyChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Energy Consumption (kWh)',
+                data: data,
+                backgroundColor: [
+                    '#3498db',
+                    '#e74c3c',
+                    '#2ecc71',
+                    '#f1c40f',
+                    '#9b59b6',
+                    '#1abc9c',
+                    '#d35400',
+                    '#7f8c8d'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+}
+
+// Live updates
+document.getElementById("applianceTable").addEventListener('input', calculateEnergy);
+document.getElementById("cost").addEventListener('input', calculateEnergy);
+
+// Add new appliance
+document.getElementById("addApplianceBtn").addEventListener('click', () => {
+    let tableBody = document.getElementById("applianceTable").getElementsByTagName("tbody")[0];
+    let row = tableBody.insertRow();
+    row.innerHTML = `
+        <td contenteditable="true">New Appliance</td>
+        <td><input type="number" class="power" value="0" min="0"></td>
+        <td><input type="number" class="hours" value="0" min="0"></td>
+        <td class="units">-</td>
+    `;
+    calculateEnergy();
+});
+
+// Initial calculation
+calculateEnergy();
 </script>
 
 </body>
